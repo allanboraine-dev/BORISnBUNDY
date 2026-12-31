@@ -23,6 +23,17 @@
   const helpModal = document.getElementById("help-modal");
   const touchControls = document.getElementById("touch-controls");
   const firePadBtn = document.querySelector('.pad-btn[data-key="fire"]');
+  const dashPadBtn = document.querySelector('.pad-btn[data-key="dash"]');
+  const powPadBtn = document.querySelector('.pad-btn[data-key="pow"]');
+  const dpadZone = document.getElementById("dpad-zone");
+  const leftPadBtn = document.querySelector('.pad-btn[data-key="left"]');
+  const rightPadBtn = document.querySelector('.pad-btn[data-key="right"]');
+
+  function buzz(ms = 10) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(ms);
+    } catch (_) {}
+  }
 
   let paused = false;
   let highScore = 0;
@@ -842,6 +853,14 @@
 
     if (firePadBtn) {
       firePadBtn.classList.toggle("locked", !boris.fireForm);
+      firePadBtn.classList.toggle("ready", boris.fireForm);
+    }
+    if (dashPadBtn) {
+      dashPadBtn.classList.toggle("cooling", boris.dashCd > 0);
+    }
+    if (powPadBtn) {
+      powPadBtn.textContent = powCharges > 0 ? `UPS ${powCharges}` : "UPS 0";
+      powPadBtn.classList.toggle("empty", powCharges <= 0);
     }
 
     const p1L = !!(keys["ArrowLeft"] || keys["KeyA"] || touchState.left);
@@ -1619,8 +1638,49 @@
     else if (mode !== "playing") advanceOverlay();
   });
 
-  // Mobile touch buttons
-  document.querySelectorAll(".pad-btn").forEach((btn) => {
+  // Mobile slide D-pad (smooth thumb sliding between Left and Right with pointer capture)
+  if (dpadZone) {
+    let dpadPointerId = null;
+    const applyDpadFromX = (clientX) => {
+      const rect = dpadZone.getBoundingClientRect();
+      const mid = rect.left + rect.width / 2;
+      const goLeft = clientX < mid;
+      touchState.left = goLeft;
+      touchState.right = !goLeft;
+      if (leftPadBtn) leftPadBtn.classList.toggle("pressed", goLeft);
+      if (rightPadBtn) rightPadBtn.classList.toggle("pressed", !goLeft);
+    };
+    const clearDpad = () => {
+      dpadPointerId = null;
+      touchState.left = false;
+      touchState.right = false;
+      if (leftPadBtn) leftPadBtn.classList.remove("pressed");
+      if (rightPadBtn) rightPadBtn.classList.remove("pressed");
+    };
+    dpadZone.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      window.RetroAudio.unlock();
+      if (mode !== "playing") {
+        advanceOverlay();
+        return;
+      }
+      dpadPointerId = e.pointerId;
+      try { dpadZone.setPointerCapture(e.pointerId); } catch (_) {}
+      applyDpadFromX(e.clientX);
+    });
+    dpadZone.addEventListener("pointermove", (e) => {
+      if (dpadPointerId !== e.pointerId) return;
+      applyDpadFromX(e.clientX);
+    });
+    dpadZone.addEventListener("pointerup", (e) => {
+      if (dpadPointerId === e.pointerId) clearDpad();
+    });
+    dpadZone.addEventListener("pointercancel", clearDpad);
+    dpadZone.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+
+  // Mobile action buttons (Jump, Fire, Dash, UPS) with haptic buzz & pointer capture
+  document.querySelectorAll(".action-pad .pad-btn").forEach((btn) => {
     const k = btn.dataset.key;
     const setPressed = (v) => {
       window.RetroAudio.unlock();
@@ -1633,11 +1693,13 @@
         advanceOverlay();
         return;
       }
+      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      buzz(k === "pow" ? 18 : 10);
       setPressed(true);
     });
     btn.addEventListener("pointerup", () => setPressed(false));
     btn.addEventListener("pointercancel", () => setPressed(false));
-    btn.addEventListener("pointerleave", () => setPressed(false));
+    btn.addEventListener("contextmenu", (e) => e.preventDefault());
   });
 
   // Topbar buttons

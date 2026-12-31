@@ -236,8 +236,23 @@
     .steps-box strong { color: #ffd166; }
 
     .pad-btn.fire.locked {
+      opacity: 0.36;
+      filter: grayscale(0.65);
+    }
+
+    .pad-btn.fire.ready {
+      box-shadow: 0 0 16px rgba(255, 107, 0, 0.75);
+      border-color: #ffd166;
+    }
+
+    .pad-btn.dash.cooling {
       opacity: 0.42;
-      filter: grayscale(0.5);
+      filter: saturate(0.4);
+    }
+
+    .pad-btn.pow.empty {
+      opacity: 0.3;
+      filter: grayscale(0.9);
     }
 
     .stage-wrap {
@@ -300,8 +315,18 @@
     .action-pad {
       display: grid;
       grid-template-columns: repeat(3, auto);
-      gap: 8px;
-      align-items: end;
+      grid-template-rows: auto auto;
+      gap: 7px;
+      align-items: center;
+      justify-items: end;
+    }
+
+    .action-pad .pad-btn.jump {
+      grid-column: 1 / -1;
+      width: 100%;
+      min-width: 132px;
+      height: 58px;
+      border-radius: 16px;
     }
 
     .pad-btn {
@@ -468,14 +493,14 @@
     <div class="rotate-tip">&#x21BB; Rotate phone sideways for full-screen view</div>
 
     <div id="touch-controls" class="touch-controls">
-      <div class="dpad">
+      <div id="dpad-zone" class="dpad" aria-label="Directional Pad">
         <button class="pad-btn" data-key="left" type="button" aria-label="Move Left">&#9664;</button>
         <button class="pad-btn" data-key="right" type="button" aria-label="Move Right">&#9654;</button>
       </div>
       <div class="action-pad">
         <button class="pad-btn dash" data-key="dash" type="button" aria-label="Dash">DASH</button>
-        <button class="pad-btn fire" data-key="fire" type="button" aria-label="Fire">FIRE</button>
-        <button class="pad-btn pow" data-key="pow" type="button" aria-label="UPS">UPS</button>
+        <button class="pad-btn fire locked" data-key="fire" type="button" aria-label="Fire">FIRE</button>
+        <button class="pad-btn pow" data-key="pow" type="button" aria-label="UPS">UPS 3</button>
         <button class="pad-btn jump" data-key="jump" type="button" aria-label="Jump">JUMP</button>
       </div>
     </div>
