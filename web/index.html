@@ -4,7 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Boris &amp; Bundy" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b0e18" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <title>Boris &amp; Bundy — Server Room Defenders</title>
   <style>
     :root {
@@ -443,6 +449,7 @@
         <span class="brand-sub">ICT DATA CENTER</span>
       </div>
       <div class="topbar-actions">
+        <button id="btn-install" class="chip-btn active" type="button" style="display:none;">INSTALL</button>
         <button id="btn-coop" class="chip-btn" type="button">1P SOLO</button>
         <button id="btn-touch" class="chip-btn" type="button">TOUCH</button>
         <button id="btn-sound" class="chip-btn active" type="button">SFX ON</button>
@@ -529,5 +536,38 @@
   <script src="audio.js"></script>
   <script src="sprites.js"></script>
   <script src="game.js"></script>
+  <script>
+    // Register offline Service Worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // Native Install App button (Android / Chrome / Edge)
+    let deferredInstallPrompt = null;
+    const btnInstall = document.getElementById("btn-install");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (btnInstall) btnInstall.style.display = "inline-block";
+    });
+
+    if (btnInstall) {
+      btnInstall.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => {});
+        deferredInstallPrompt = null;
+        btnInstall.style.display = "none";
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (btnInstall) btnInstall.style.display = "none";
+    });
+  </script>
 </body>
 </html>

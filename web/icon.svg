@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f2342"/>
+      <stop offset="100%" stop-color="#070d18"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe066"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="90" fill="none" stroke="#38bdf8" stroke-width="10" stroke-opacity="0.7"/>
+  <!-- Server LED dots -->
+  <circle cx="96" cy="96" r="10" fill="#38e07b"/>
+  <circle cx="128" cy="96" r="10" fill="#38bdf8"/>
+  <circle cx="384" cy="96" r="10" fill="#f43f5e"/>
+  <circle cx="416" cy="96" r="10" fill="#ffd166"/>
+  <!-- Golden USB / Key emblem -->
+  <rect x="206" y="132" width="100" height="170" rx="22" fill="url(#gold)"/>
+  <rect x="228" y="88" width="56" height="52" rx="8" fill="#cbd5e1"/>
+  <rect x="238" y="102" width="14" height="20" rx="3" fill="#0f172a"/>
+  <rect x="260" y="102" width="14" height="20" rx="3" fill="#0f172a"/>
+  <!-- B&B Text -->
+  <text x="256" y="395" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="96" font-weight="900" fill="#ffffff">B&amp;B</text>
+  <text x="256" y="446" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="700" fill="#38bdf8" letter-spacing="6">ARCADE</text>
+</svg>
