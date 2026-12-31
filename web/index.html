@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Boris &amp; Bundy — Server Room Defenders</title>
+  <style>
+    :root {
+      --bg: #0b0e18;
+      --panel: #151b2d;
+      --border: #2c385e;
+      --accent: #ffd166;
+      --boris: #ff4d4d;
+      --bundy: #38e07b;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #18213a 0%, #090c14 70%);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1024px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      gap: 6px;
+    }
+
+    .topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 10px;
+      background: rgba(21, 27, 45, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand .b1 { color: var(--boris); }
+    .brand .b2 { color: var(--bundy); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      background: #1f2844;
+      color: var(--text);
+      border: 1px solid #3a4a7a;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .chip-btn:hover { background: #29355a; }
+    .chip-btn:active { transform: scale(0.95); }
+    .chip-btn.active {
+      background: #14334d;
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+
+    /* Help / Power-ups modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 18, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: #101a2e;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      color: var(--text);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.4px;
+      color: #38bdf8;
+    }
+
+    .mush-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mush-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .mush-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .ctrl-grid { grid-template-columns: 1fr; }
+    }
+
+    .ctrl-box {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .ctrl-box h3 {
+      margin: 0 0 5px;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #7dd3fc;
+    }
+
+    .steps-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+    }
+
+    .steps-box strong { color: #ffd166; }
+
+    .pad-btn.fire.locked {
+      opacity: 0.42;
+      filter: grayscale(0.5);
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#game {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 960px;
+      max-height: 540px;
+      object-fit: contain;
+      background: #0d1220;
+      border: 3px solid #31406d;
+      border-radius: 12px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), inset 0 0 0 2px rgba(255, 255, 255, 0.04);
+      image-rendering: auto;
+    }
+
+    /* Mobile / Touch Controls */
+    .touch-controls {
+      width: 100%;
+      max-width: 960px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px calc(8px + env(safe-area-inset-bottom));
+      gap: 12px;
+    }
+
+    .touch-controls.visible {
+      display: flex;
+    }
+
+    .dpad {
+      display: flex;
+      gap: 10px;
+    }
+
+    .action-pad {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pad-btn {
+      width: 66px;
+      height: 60px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(28, 37, 64, 0.85);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+    }
+
+    .pad-btn:active,
+    .pad-btn.pressed {
+      transform: scale(0.92);
+      background: rgba(255, 209, 102, 0.28);
+      border-color: var(--accent);
+    }
+
+    .pad-btn.jump {
+      width: 78px;
+      background: rgba(220, 58, 58, 0.78);
+      border-color: rgba(255, 160, 160, 0.55);
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    .pad-btn.pow {
+      width: 60px;
+      background: rgba(230, 168, 23, 0.78);
+      border-color: rgba(255, 230, 130, 0.65);
+      color: #1b1200;
+      font-size: 12px;
+    }
+
+    .pad-btn.fire {
+      width: 64px;
+      background: rgba(255, 107, 0, 0.82);
+      border-color: rgba(255, 214, 153, 0.7);
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .pad-btn.dash {
+      width: 62px;
+      background: rgba(14, 165, 233, 0.8);
+      border-color: rgba(186, 230, 253, 0.7);
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .hint-bar {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .hint-bar kbd {
+      background: #1b2440;
+      border: 1px solid #354470;
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: #dce6ff;
+      font-size: 10.5px;
+      font-family: ui-monospace, Consolas, monospace;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .touch-controls { display: flex; }
+      .hint-bar { display: none; }
+    }
+
+    @media (max-height: 620px) {
+      .topbar { padding: 3px 8px; font-size: 12px; }
+      .pad-btn { width: 58px; height: 50px; }
+      .pad-btn.jump { width: 70px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <span><span class="b1">BORIS</span> &amp; <span class="b2">BUNDY</span></span>
+        <span style="color:#5c86b8;font-weight:600;font-size:11px;">ICT DATA CENTER</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-coop" class="chip-btn" type="button">1P SOLO</button>
+        <button id="btn-touch" class="chip-btn" type="button">TOUCH</button>
+        <button id="btn-sound" class="chip-btn active" type="button">SFX ON</button>
+        <button id="btn-pause" class="chip-btn" type="button">PAUSE</button>
+        <button id="btn-help" class="chip-btn" type="button">HOW TO PLAY</button>
+        <button id="btn-fs" class="chip-btn" type="button" title="Fullscreen">&#x26F6;</button>
+        <button id="btn-restart" class="chip-btn" type="button">RETRY</button>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="game" width="960" height="540"></canvas>
+    </div>
+
+    <div id="touch-controls" class="touch-controls">
+      <div class="dpad">
+        <button class="pad-btn" data-key="left" type="button" aria-label="Move Left">&#9664;</button>
+        <button class="pad-btn" data-key="right" type="button" aria-label="Move Right">&#9654;</button>
+      </div>
+      <div class="action-pad">
+        <button class="pad-btn dash" data-key="dash" type="button" aria-label="Dash">DASH</button>
+        <button class="pad-btn fire" data-key="fire" type="button" aria-label="Fire">FIRE</button>
+        <button class="pad-btn pow" data-key="pow" type="button" aria-label="UPS">UPS</button>
+        <button class="pad-btn jump" data-key="jump" type="button" aria-label="Jump">JUMP</button>
+      </div>
+    </div>
+
+    <div class="hint-bar">
+      <strong>Boris (P1):</strong> <kbd>A</kbd>/<kbd>D</kbd> or <kbd>&#8592;</kbd>/<kbd>&#8594;</kbd> Move &middot; <kbd>W</kbd>/<kbd>&#8593;</kbd>/<kbd>Space</kbd> Jump &middot; <kbd>F</kbd>/<kbd>Shift</kbd> Shoot &middot; <kbd>E</kbd> Dash
+      &nbsp;|&nbsp;
+      <strong>Bundy (P2):</strong> <kbd>J</kbd>/<kbd>L</kbd> <kbd>I</kbd> <kbd>O</kbd> Shoot <kbd>K</kbd> Dash
+      &nbsp;|&nbsp;
+      <kbd>P</kbd> Pause &middot; <kbd>M</kbd> Mute
+    </div>
+  </div>
+
+  <div id="help-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="How to Play, Power-Ups and Controls">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>How to Play &amp; Controls</h2>
+        <button id="btn-help-close" class="chip-btn" type="button">CLOSE</button>
+      </div>
+
+      <div class="steps-box">
+        <strong>1. FLIP:</strong> Jump <em>under</em> a rack shelf where a bug walks, hit the center <strong>UPS</strong> block, or shoot it with a <strong>Fire Shroom</strong> laser.<br/>
+        <strong>2. CLEAR:</strong> Jump onto its shelf and walk into the upside-down bug (or shoot it again) before it recovers and turns angry!<br/>
+        <strong>3. BOSS (Stage 5):</strong> Stun <strong>King Krag</strong> with UPS, platform bumps, or lasers — <strong>5 hits</strong> to recover the Golden USB Key!
+      </div>
+
+      <div class="ctrl-grid">
+        <div class="ctrl-box">
+          <h3>&#x1F4BB; PC Keyboard</h3>
+          <strong>Boris (P1):</strong><br/>
+          <kbd>A</kbd>/<kbd>D</kbd> or <kbd>&#8592;</kbd>/<kbd>&#8594;</kbd> Move<br/>
+          <kbd>W</kbd>/<kbd>&#8593;</kbd>/<kbd>Space</kbd> Jump (2x w/ Jet)<br/>
+          <kbd>F</kbd>/<kbd>Shift</kbd>/<kbd>Z</kbd> Shoot (Fire Shroom)<br/>
+          <kbd>E</kbd>/<kbd>C</kbd> Data-Dash<br/>
+          <strong>Bundy (P2):</strong> <kbd>J</kbd>/<kbd>L</kbd> · <kbd>I</kbd> · <kbd>O</kbd> · <kbd>K</kbd><br/>
+          <strong>Menu:</strong> <kbd>P</kbd> Pause · <kbd>R</kbd> Retry · <kbd>M</kbd> Mute
+        </div>
+        <div class="ctrl-box">
+          <h3>&#x1F4F1; Mobile / Touch</h3>
+          <strong>&#9664; / &#9654;:</strong> Move left &amp; right<br/>
+          <strong>JUMP:</strong> Jump (tap again in air w/ Jet)<br/>
+          <strong>DASH:</strong> Quick burst to dodge bugs<br/>
+          <strong>FIRE:</strong> Shoot laser <em>(lights up after Fire Shroom!)</em><br/>
+          <strong>UPS:</strong> Flip all grounded bugs (3 per stage)<br/>
+          Tap <strong>TOUCH</strong> in top bar to show/hide buttons anytime.
+        </div>
+      </div>
+
+      <div class="mush-grid">
+        <div class="mush-item"><span class="mush-dot" style="background:#ff6b00"></span><strong>Fire Shroom</strong><br/>Shoot data-lasers (F / FIRE)</div>
+        <div class="mush-item"><span class="mush-dot" style="background:#06b6d4"></span><strong>Jet Shroom</strong><br/>Double-jump in mid-air</div>
+        <div class="mush-item"><span class="mush-dot" style="background:#ef233c"></span><strong>Super Shroom</strong><br/>Bigger size + 1 armor hit</div>
+        <div class="mush-item"><span class="mush-dot" style="background:#ffd166"></span><strong>Star Shroom</strong><br/>7s invincibility &amp; speed</div>
+        <div class="mush-item"><span class="mush-dot" style="background:#22c55e"></span><strong>1-Up Shroom</strong><br/>+1 extra life &amp; 1000 pts</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="sprites.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+namespace boris_and_bundy
+
+pub fn parse_action_char(c: u8) -> Action {
+    match c {
+        'a' | 'A' => .BorisLeft,
+        'd' | 'D' => .BorisRight,
+        'w' | 'W' => .BorisJump,
+        'q' | 'Q' => .BorisDashLeft,
+        'e' | 'E' => .BorisDashRight,
+        'j' | 'J' => .BundyLeft,
+        'l' | 'L' => .BundyRight,
+        'i' | 'I' => .BundyJump,
+        'p' | 'P' | ' ' => .Wait,
+        's' | 'S' => .ToggleCoop,
+        'r' | 'R' => .RestartStage,
+        'n' | 'N' => .StartOrContinue,
+        'x' | 'X' => .Quit,
+        _ => .None,
+    }
+}
+
+pub fn parse_input_line(line: str, mode: GameMode) -> Vec<Action> {
+    let acts: Vec<Action> = []
+    let trimmed = line.trim()
+    if trimmed.is_empty() {
+        if mode == .Playing {
+            acts.push(.Wait)
+        } else {
+            acts.push(.StartOrContinue)
+        }
+        return acts
+    }
+    if trimmed == "quit" || trimmed == "exit" {
+        acts.push(.Quit)
+        return acts
+    }
+    for i in 0..trimmed.len() {
+        let a = parse_action_char(trimmed.byte(i))
+        if a != .None {
+            acts.push(a)
+        }
+    }
+    if acts.is_empty() {
+        if mode == .Playing {
+            acts.push(.Wait)
+        } else {
+            acts.push(.StartOrContinue)
+        }
+    }
+    acts
+}
+
+priv fn has_flag(args: [str], flag: str) -> bool {
+    for i in 0..args.len() {
+        if args[i] == flag { return true }
+    }
+    false
+}
+
+priv fn read_line() -> Option<str> needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let buf = std.bytes.Bytes.new()
+    let n = std.sys.Stdio.read_in(mut buf)?
+    if n == 0 {
+        return .None
+    }
+    .Some(buf.to_str()?)
+}
+
+priv fn run_demo(color: bool) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let g = new_game(true)
+    step_game(mut g, .StartOrContinue) // Title -> Story
+    std.sys.Stdio.write_out(render_game(g, color))?
+    step_game(mut g, .StartOrContinue) // Story -> Playing
+    // Run a short scripted showcase demonstrating movement, jump, bump & POW.
+    let demo_moves: Vec<Action> = [
+        .BorisRight, .BorisRight, .BorisRight, .BorisJump,
+        .Wait, .Wait, .Wait, .BundyLeft, .BundyJump, .Wait,
+    ]
+    for i in 0..demo_moves.len() {
+        step_game(mut g, demo_moves[i])
+    }
+    std.sys.Stdio.write_out(render_game(g, color))?
+    // Showcase Stage 5 final boss screen.
+    setup_stage(mut g, 5)
+    step_game(mut g, .StartOrContinue)
+    std.sys.Stdio.write_out(render_game(g, color))?
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let res = try {
+            let args = std.os.args()
+            let color = !has_flag(args.view_of(), "--no-color")
+            if has_flag(args.view_of(), "--demo") {
+                run_demo(color)?
+                return 0
+            }
+
+            let g = new_game(false)
+            loop {
+                std.sys.Stdio.write_out(render_game(g, color))?
+                std.sys.Stdio.write_out("\n> ")?
+
+                let line_opt = read_line()?
+                let .Some(line) = line_opt else {
+                    std.sys.Stdio.write_out("\nGoodbye!\n")?
+                    break
+                }
+
+                let acts = parse_input_line(line, g.mode)
+                let quit = false
+                for i in 0..acts.len() {
+                    let a = acts[i]
+                    if a == .Quit {
+                        quit = true
+                        break
+                    }
+                    step_game(mut g, a)
+                }
+                if quit {
+                    std.sys.Stdio.write_out("Thanks for playing Boris and Bundy!\n")?
+                    break
+                }
+            }
+            0u8
+        } catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("boris_and_bundy: I/O error")
+                1u8
+            },
+            std.Malformed { .. } => {
+                std.sys.Stdio.eprintln("boris_and_bundy: invalid UTF-8 input")
+                1u8
+            },
+        }
+        res
+    }
+}

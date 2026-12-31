@@ -1,0 +1,7 @@
+.blood-db/
+*.exe
+*.obj
+*.pdb
+node_modules/
+.DS_Store
+Thumbs.db

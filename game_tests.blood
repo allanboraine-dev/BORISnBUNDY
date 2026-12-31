@@ -1,0 +1,98 @@
+namespace boris_and_bundy
+
+test "new game starts on title stage 1 with 3 lives" {
+    let g = new_game(false)
+    assert g.mode == .Title
+    assert g.stage == 1
+    assert g.boris.lives == 3
+    assert !g.bundy.active
+    assert g.pow_charges == 3
+}
+
+test "screen wrap wraps left and right cleanly" {
+    assert wrap_x(-1) == GRID_W - 1
+    assert wrap_x(GRID_W) == 0
+    assert wrap_x(5) == 5
+}
+
+test "title -> story -> playing transition" {
+    let g = new_game(true)
+    assert g.coop
+    assert g.bundy.active
+    step_game(mut g, .StartOrContinue)
+    assert g.mode == .Story
+    step_game(mut g, .StartOrContinue)
+    assert g.mode == .Playing
+}
+
+test "POW block flips grounded enemies and consumes charge" {
+    let g = new_game(false)
+    setup_stage(mut g, 1)
+    step_game(mut g, .StartOrContinue) // enter Playing
+    assert g.pow_charges == 3
+    trigger_pow(mut g, 0)
+    assert g.pow_charges == 2
+    assert g.enemies[0].state == .Flipped
+    assert g.enemies[1].state == .Flipped
+}
+
+test "all 5 stages load with distinct story and stage 5 is King Krag boss" {
+    let g = new_game(false)
+    for st in 1u64..=5u64 {
+        setup_stage(mut g, st)
+        assert g.stage == st
+        assert stage_title(st).len() > 0
+        assert stage_story(st).len() > 0
+    }
+    assert g.stage == 5
+    assert g.enemies[0].kind == .KingKrag
+    assert g.enemies[0].hp == 5
+    assert g.enemies_to_clear == 1
+}
+
+test "stage 3 Frosty Drains enables slippery floors" {
+    let g = new_game(false)
+    setup_stage(mut g, 3)
+    assert g.slippery
+    setup_stage(mut g, 1)
+    assert !g.slippery
+}
+
+test "defeating King Krag on stage 5 triggers Victory" {
+    let g = new_game(false)
+    setup_stage(mut g, 5)
+    step_game(mut g, .StartOrContinue) // Playing
+    // Clear boss HP via repeated stun + kick cycles.
+    for _ in 0..5 {
+        let boss = g.enemies[0]
+        boss.state = .Flipped
+        boss.flip_timer = 10
+        boss.x = g.boris.x
+        boss.y = g.boris.y
+        g.enemies[0] = boss
+        g.boris.invuln = 5
+        step_game(mut g, .Wait)
+    }
+    assert g.mode == .Victory
+    assert g.enemies_cleared == 1
+}
+
+test "input parser supports combo strings" {
+    let acts = parse_input_line("dddw", .Playing)
+    assert acts.len() == 4
+    assert acts[0] == .BorisRight
+    assert acts[3] == .BorisJump
+}
+
+test "renderer produces output for title, story, arena, and boss" {
+    let g = new_game(true)
+    assert render_game(g, false).contains("Golden Wrench")
+    step_game(mut g, .StartOrContinue)
+    assert render_game(g, false).contains("Stage 1")
+    step_game(mut g, .StartOrContinue)
+    assert render_game(g, false).contains("BORIS")
+    assert render_game(g, false).contains("BUNDY")
+    setup_stage(mut g, 5)
+    step_game(mut g, .StartOrContinue)
+    assert render_game(g, false).contains("KING KRAG HP:")
+}

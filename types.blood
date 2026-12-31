@@ -1,0 +1,164 @@
+namespace boris_and_bundy
+
+// Arena dimensions (classic single-screen arcade sewer grid).
+pub const GRID_W: i64 = 44
+pub const GRID_H: i64 = 18
+
+// Platform rows (y increases downward; 0 is top, GRID_H - 1 is bottom).
+pub const TOP_PLAT_Y: i64 = 4
+pub const MID_PLAT_Y: i64 = 8
+pub const LOW_PLAT_Y: i64 = 12
+pub const FLOOR_Y: i64 = 16
+
+// POW block sits centered between lower and mid levels.
+pub const POW_X: i64 = 21
+pub const POW_W: i64 = 3
+pub const POW_Y: i64 = 10
+
+// Gravity & jump tuning (integer ticks for deterministic physics & tests).
+pub const JUMP_VEL: i64 = -3
+pub const MAX_FALL: i64 = 2
+pub const MAX_STAGES: u64 = 5
+
+@derive(Copy, Eq)
+pub enum GameMode {
+    Title
+    Story
+    Playing
+    StageClear
+    Victory
+    GameOver
+}
+
+@derive(Copy, Eq)
+pub enum EnemyKind {
+    Shellback
+    Snipper
+    SlipSlime
+    Fireball
+    KingKrag
+}
+
+@derive(Copy, Eq)
+pub enum EnemyState {
+    Walking
+    Angry
+    Flipped
+    Defeated
+}
+
+@derive(Copy)
+pub struct Platform {
+    pub y: i64
+    pub x0: i64
+    pub x1: i64
+}
+
+@derive(Copy)
+pub struct Player {
+    pub name_id: u8
+    pub x: i64
+    pub y: i64
+    pub vx: i64
+    pub vy: i64
+    pub facing: i64
+    pub on_ground: bool
+    pub lives: i64
+    pub score: i64
+    pub invuln: i64
+    pub active: bool
+    pub bump_flash: i64
+}
+
+@derive(Copy)
+pub struct Enemy {
+    pub kind: EnemyKind
+    pub state: EnemyState
+    pub x: i64
+    pub y: i64
+    pub vx: i64
+    pub hp: i64
+    pub max_hp: i64
+    pub flip_timer: i64
+    pub bumps_left: i64
+    pub attack_cd: i64
+    pub active: bool
+}
+
+@derive(Copy)
+pub struct Coin {
+    pub x: i64
+    pub y: i64
+    pub active: bool
+}
+
+@derive(Copy)
+pub struct BumpWave {
+    pub x: i64
+    pub y: i64
+    pub timer: i64
+}
+
+@derive(Copy, Eq)
+pub enum Action {
+    None
+    BorisLeft
+    BorisRight
+    BorisJump
+    BorisDashLeft
+    BorisDashRight
+    BundyLeft
+    BundyRight
+    BundyJump
+    Wait
+    ToggleCoop
+    StartOrContinue
+    RestartStage
+    Quit
+}
+
+pub struct Game {
+    pub mode: GameMode
+    pub stage: u64
+    pub tick: u64
+    pub coop: bool
+    pub slippery: bool
+    pub pow_charges: i64
+    pub pow_shake: i64
+    pub enemies_to_clear: u64
+    pub enemies_cleared: u64
+    pub spawn_timer: i64
+    pub spawn_side: i64
+    pub spawns_remaining: u64
+    pub coins_collected: u64
+    pub combo: u64
+    pub message: str
+    pub boris: Player
+    pub bundy: Player
+    pub enemies: Vec<Enemy>
+    pub coins: Vec<Coin>
+    pub waves: Vec<BumpWave>
+    pub platforms: Vec<Platform>
+}
+
+pub fn stage_title(stage: u64) -> str {
+    match stage {
+        1 => "Stage 1: Leaky Pipes",
+        2 => "Stage 2: Crab Cavern",
+        3 => "Stage 3: Frosty Drains",
+        4 => "Stage 4: Boiler Gauntlet",
+        5 => "Stage 5: King Krag's Vault (BOSS)",
+        _ => "Ironpipe Sewers",
+    }
+}
+
+pub fn stage_story(stage: u64) -> str {
+    match stage {
+        1 => "Pipes burst beneath Main Street! Jump UNDER Shellbacks to flip them, then kick them off!",
+        2 => "Snippers invade the junction! One bump only makes them mad - bump them TWICE to flip!",
+        3 => "Cold drafts froze the lower drains! Watch your footing and intercept the speedy Slip-Slimes!",
+        4 => "Steam vents roar outside the vault! Dodge patrolling Fireballs while clearing the floor!",
+        5 => "FINAL BOSS: King Krag guards the Golden Wrench! Bump under him or use [POW], then kick him (5 HP)!",
+        _ => "Save the Golden Wrench from King Krag!",
+    }
+}

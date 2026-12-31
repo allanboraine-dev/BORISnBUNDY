@@ -1,0 +1,5 @@
+Package {
+    name: "boris_and_bundy"
+    version: "0.1.0"
+    entry: "boris_and_bundy.main"
+}

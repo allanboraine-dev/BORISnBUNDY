@@ -1,0 +1,293 @@
+namespace boris_and_bundy
+
+// ANSI escape helpers (disabled automatically when color == false).
+priv fn esc(color: bool, code: str) -> str {
+    if color { code.clone() } else { "" }
+}
+
+priv fn rst(color: bool) -> str {
+    if color { "\x1b[0m" } else { "" }
+}
+
+priv fn clear_screen(color: bool) -> str {
+    if color { "\x1b[2J\x1b[H" } else { "\n" }
+}
+
+priv fn repeat_str(s: str, n: i64) -> str {
+    let out = ""
+    let count = if n < 0 { 0 } else { n }
+    for _ in 0..count {
+        out.push(s)
+    }
+    out
+}
+
+priv fn enemy_glyph(e: Enemy) -> str {
+    if e.state == .Flipped {
+        return match e.kind {
+            .KingKrag => "X",
+            _ => "u",
+        }
+    }
+    match e.kind {
+        .Shellback => if e.state == .Angry { "S" } else { "s" },
+        .Snipper => if e.state == .Angry { "C" } else { "c" },
+        .SlipSlime => if e.state == .Angry { "Z" } else { "z" },
+        .Fireball => "*",
+        .KingKrag => "K",
+    }
+}
+
+priv fn enemy_color(color: bool, e: Enemy) -> str {
+    if !color { return "" }
+    if e.state == .Flipped { return "\x1b[1;36m" }
+    match e.kind {
+        .Shellback => if e.state == .Angry { "\x1b[1;31m" } else { "\x1b[32m" },
+        .Snipper => if e.state == .Angry { "\x1b[1;35m" } else { "\x1b[1;31m" },
+        .SlipSlime => "\x1b[1;34m",
+        .Fireball => "\x1b[1;33m",
+        .KingKrag => "\x1b[1;41;37m",
+    }
+}
+
+priv fn find_boss(g: Game) -> Option<Enemy> {
+    for i in 0..g.enemies.len() {
+        let e = g.enemies[i]
+        if e.active && e.kind == .KingKrag && e.state != .Defeated {
+            return .Some(e)
+        }
+    }
+    .None
+}
+
+priv fn boss_hp_bar(e: Enemy) -> str {
+    let filled = if e.hp < 0 { 0 } else { e.hp }
+    let empty = e.max_hp - filled
+    "[${repeat_str("#", filled)}${repeat_str("-", empty)}] ${e.hp}/${e.max_hp}"
+}
+
+pub fn render_title(g: Game, color: bool) -> str {
+    let out = clear_screen(color)
+    let c_title = esc(color, "\x1b[1;33m")
+    let c_boris = esc(color, "\x1b[1;31m")
+    let c_bundy = esc(color, "\x1b[1;32m")
+    let c_dim = esc(color, "\x1b[36m")
+    let r = rst(color)
+
+    out.push("${c_title}==============================================${r}\n")
+    out.push("${c_title}       ____   ___  ____  ___ ____            ${r}\n")
+    out.push("${c_title}      | __ ) / _ \\|  _ \\|_ _/ ___|           ${r}\n")
+    out.push("${c_title}      |  _ \\| | | | |_) || |\\___ \\           ${r}\n")
+    out.push("${c_title}      | |_) | |_| |  _ < | | ___) |          ${r}\n")
+    out.push("${c_title}      |____/ \\___/|_| \\_\\___|____/           ${r}\n")
+    out.push("${c_bundy}          &   B U N D Y   (in Blood!)        ${r}\n")
+    out.push("${c_title}==============================================${r}\n\n")
+    out.push("  Beneath Main Street, the ${c_dim}Ironpipe Sewers${r} have burst!\n")
+    out.push("  Sewer kingpin ${c_boris}King Krag${r} stole the ${c_title}Golden Wrench${r}\n")
+    out.push("  and locked it inside Stage 5's deep steam vault.\n\n")
+    out.push("  Heroes:\n")
+    out.push("    ${c_boris}[B] Boris${r} - Fearless plumber & heavy jumper (a/d/w)\n")
+    out.push("    ${c_bundy}[b] Bundy${r} - Nimble brother for 2P Co-op    (j/l/i)\n\n")
+    out.push("  5 Stages:\n")
+    out.push("    1. Leaky Pipes      (Shellbacks)\n")
+    out.push("    2. Crab Cavern      (2-bump Snippers)\n")
+    out.push("    3. Frosty Drains    (Slippery pipes & Slip-Slimes)\n")
+    out.push("    4. Boiler Gauntlet  (Fireball hazards)\n")
+    out.push("    5. King Krag's Vault (FINAL BOSS - 5 HP!)\n\n")
+    let coop_label = if g.coop { "2-Player Co-op" } else { "1-Player Solo" }
+    out.push("  Mode: ${c_title}${coop_label}${r}  (press 's' to toggle 1P/2P)\n")
+    out.push("  Press ${c_title}Enter${r} to start, or ${c_boris}x${r} to quit!\n")
+    out
+}
+
+pub fn render_story(g: Game, color: bool) -> str {
+    let out = clear_screen(color)
+    let c_title = esc(color, "\x1b[1;33m")
+    let c_story = esc(color, "\x1b[1;36m")
+    let c_pipe = esc(color, "\x1b[32m")
+    let r = rst(color)
+
+    out.push("${c_pipe}+============================================+${r}\n")
+    out.push("${c_title}  ${stage_title(g.stage)}${r}\n")
+    out.push("${c_pipe}+============================================+${r}\n\n")
+    out.push("  ${c_story}${stage_story(g.stage)}${r}\n\n")
+    out.push("  Legend:\n")
+    out.push("    B / b  Boris / Bundy     s / c / z  Shellback / Snipper / Slime\n")
+    out.push("    u      Flipped (kick!)   *          Fireball (dodge!)\n")
+    out.push("    o      Coin (+200)       P          POW Block (hit from below!)\n")
+    out.push("    K / X  King Krag / Stunned\n\n")
+    out.push("  Press ${c_title}Enter${r} to drop into the sewer!\n")
+    out
+}
+
+pub fn render_arena(g: Game, color: bool) -> str {
+    let out = clear_screen(color)
+    let c_wall = esc(color, "\x1b[34m")
+    let c_plat = esc(color, "\x1b[1;32m")
+    let c_ice = esc(color, "\x1b[1;36m")
+    let c_pow = esc(color, "\x1b[1;33m")
+    let c_boris = esc(color, "\x1b[1;31m")
+    let c_bundy = esc(color, "\x1b[1;32m")
+    let c_coin = esc(color, "\x1b[1;33m")
+    let c_wave = esc(color, "\x1b[1;37m")
+    let c_hud = esc(color, "\x1b[1;37m")
+    let r = rst(color)
+
+    // HUD Header
+    out.push("${c_hud}${stage_title(g.stage)}  |  Cleared: ${g.enemies_cleared}/${g.enemies_to_clear}  |  POW: ${g.pow_charges}  |  Tick: ${g.tick}${r}\n")
+    out.push("${c_boris}BORIS${r}: ${g.boris.score} pts  Lives: ${g.boris.lives}")
+    if g.bundy.active {
+        out.push("    ${c_bundy}BUNDY${r}: ${g.bundy.score} pts  Lives: ${g.bundy.lives}")
+    }
+    out.push("    Coins: ${g.coins_collected}\n")
+
+    if find_boss(g) is .Some(boss) {
+        out.push("${c_boris}KING KRAG HP: ${boss_hp_bar(boss)}${r}\n")
+    }
+
+    // Pipe border top
+    let shake_pad = if g.pow_shake > 0 { " " } else { "" }
+    out.push("${shake_pad}${c_wall}+==[PIPE]==${repeat_str("-", GRID_W - 20)}==[PIPE]==+${r}\n")
+
+    for y in 0..GRID_H {
+        let row = "${shake_pad}${c_wall}|${r}"
+        for x in 0..GRID_W {
+            let cell = " "
+            let cell_col = ""
+
+            // Platform tiles
+            if has_platform_at(g.platforms.view_of(), x, y) {
+                cell = if g.slippery && y < FLOOR_Y { "~" } else { "=" }
+                cell_col = if g.slippery && y < FLOOR_Y { c_ice.clone() } else { c_plat.clone() }
+            }
+
+            // POW block
+            if g.pow_charges > 0 && y == POW_Y && x >= POW_X && x < POW_X + POW_W {
+                let idx = x - POW_X
+                cell = if idx == 0 { "P" } else if idx == 1 { "O" } else { "W" }
+                cell_col = c_pow.clone()
+            }
+
+            // Bump wave highlight
+            for wi in 0..g.waves.len() {
+                let w = g.waves[wi]
+                if w.timer > 0 && w.y == y && abs_i64(w.x - x) <= 2 {
+                    cell = "^"
+                    cell_col = c_wave.clone()
+                }
+            }
+
+            // Coins
+            for ci in 0..g.coins.len() {
+                let c = g.coins[ci]
+                if c.active && c.x == x && c.y == y {
+                    cell = "o"
+                    cell_col = c_coin.clone()
+                }
+            }
+
+            // Enemies (King Krag renders 3 chars wide around x)
+            for ei in 0..g.enemies.len() {
+                let e = g.enemies[ei]
+                if !e.active || e.state == .Defeated { continue }
+                if e.kind == .KingKrag {
+                    if e.y == y && abs_i64(e.x - x) <= 1 {
+                        cell = enemy_glyph(e)
+                        cell_col = enemy_color(color, e)
+                    }
+                } else if e.x == x && e.y == y {
+                    cell = enemy_glyph(e)
+                    cell_col = enemy_color(color, e)
+                }
+            }
+
+            // Players on top
+            if g.bundy.active && g.bundy.x == x && g.bundy.y == y {
+                cell = "b"
+                cell_col = c_bundy.clone()
+            }
+            if g.boris.active && g.boris.x == x && g.boris.y == y {
+                cell = "B"
+                cell_col = c_boris.clone()
+            }
+
+            if cell_col != "" {
+                row.push("${cell_col}${cell}${r}")
+            } else {
+                row.push(cell)
+            }
+        }
+        row.push("${c_wall}|${r}\n")
+        out.push(row)
+    }
+
+    out.push("${shake_pad}${c_wall}+${repeat_str("=", GRID_W)}+${r}\n")
+    out.push("  ${c_pow}${g.message}${r}\n")
+    out.push("  Boris: [a]left [d]right [w]jump [q/e]dash  |  Bundy: [j/l/i]  |  [s]1P/2P [r]retry [x]quit\n")
+    out.push("  Tip: chain moves in one Enter, e.g. 'dddw'!\n")
+    out
+}
+
+pub fn render_stage_clear(g: Game, color: bool) -> str {
+    let out = clear_screen(color)
+    let c_title = esc(color, "\x1b[1;33m")
+    let c_ok = esc(color, "\x1b[1;32m")
+    let r = rst(color)
+
+    out.push("${c_ok}+============================================+${r}\n")
+    out.push("${c_title}          STAGE ${g.stage} CLEAR!                  ${r}\n")
+    out.push("${c_ok}+============================================+${r}\n\n")
+    out.push("  Boris Score: ${g.boris.score}  (Lives: ${g.boris.lives})\n")
+    if g.bundy.active {
+        out.push("  Bundy Score: ${g.bundy.score}  (Lives: ${g.bundy.lives})\n")
+    }
+    out.push("  Coins Collected: ${g.coins_collected}\n\n")
+    out.push("  Press ${c_title}Enter${r} to advance to ${stage_title(g.stage + 1)}!\n")
+    out
+}
+
+pub fn render_victory(g: Game, color: bool) -> str {
+    let out = clear_screen(color)
+    let c_gold = esc(color, "\x1b[1;33m")
+    let c_ok = esc(color, "\x1b[1;32m")
+    let r = rst(color)
+
+    out.push("${c_gold}**********************************************${r}\n")
+    out.push("${c_gold}*     V I C T O R Y !  GOLDEN WRENCH SAVED!  *${r}\n")
+    out.push("${c_gold}**********************************************${r}\n\n")
+    out.push("  ${c_ok}King Krag has been defeated!${r}\n")
+    out.push("  The Ironpipe Sewers flow peacefully once more,\n")
+    out.push("  and Boris & Bundy return to Main Street as heroes!\n\n")
+    let total = g.boris.score + (if g.bundy.active { g.bundy.score } else { 0 })
+    out.push("  Final Score: ${c_gold}${total}${r}\n")
+    out.push("  Coins Found: ${g.coins_collected}\n")
+    out.push("  Press ${c_gold}Enter${r} to play again or ${c_gold}x${r} to quit!\n")
+    out
+}
+
+pub fn render_game_over(g: Game, color: bool) -> str {
+    let out = clear_screen(color)
+    let c_red = esc(color, "\x1b[1;31m")
+    let r = rst(color)
+
+    out.push("${c_red}+============================================+${r}\n")
+    out.push("${c_red}                GAME OVER                     ${r}\n")
+    out.push("${c_red}+============================================+${r}\n\n")
+    out.push("  Reached: ${stage_title(g.stage)}\n")
+    let total = g.boris.score + (if g.bundy.active { g.bundy.score } else { 0 })
+    out.push("  Final Score: ${total}\n")
+    out.push("  ${g.message}\n\n")
+    out.push("  Press Enter to restart or 'x' to quit!\n")
+    out
+}
+
+pub fn render_game(g: Game, color: bool) -> str {
+    match g.mode {
+        .Title => render_title(g, color),
+        .Story => render_story(g, color),
+        .Playing => render_arena(g, color),
+        .StageClear => render_stage_clear(g, color),
+        .Victory => render_victory(g, color),
+        .GameOver => render_game_over(g, color),
+    }
+}
