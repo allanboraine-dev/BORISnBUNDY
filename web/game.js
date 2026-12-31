@@ -14,6 +14,7 @@
   const btnCoop = document.getElementById("btn-coop");
   const btnTouch = document.getElementById("btn-touch");
   const btnSound = document.getElementById("btn-sound");
+  const btnMusic = document.getElementById("btn-music");
   const btnPause = document.getElementById("btn-pause");
   const btnHelp = document.getElementById("btn-help");
   const btnHelpClose = document.getElementById("btn-help-close");
@@ -581,7 +582,7 @@
         p.vy = 95;
         qb.used = true;
         qb.bounce = 1.0;
-        window.RetroAudio.bump();
+        window.RetroAudio.qblock();
         spawnMushroom(qb.kind, qb.x + 2, qb.y - 34, p.facing * 95);
         spawnParticles(qb.x + qb.w / 2, qb.y, "#ffd166", 12, 160);
       }
@@ -593,6 +594,7 @@
       if (!horiz) continue;
 
       if (p.vy >= 0 && prevY + p.h <= plat.y + 12 && p.y + p.h >= plat.y) {
+        if (!p.onGround && p.vy > 220) window.RetroAudio.land();
         p.y = plat.y - p.h;
         p.vy = 0;
         p.onGround = true;
@@ -829,7 +831,14 @@
     });
     bumpWaves = bumpWaves.filter((w) => w.life > 0);
 
-    if (mode !== "playing" || paused) return;
+    if (mode !== "playing" || paused) {
+      window.RetroAudio.setTrack("none");
+      return;
+    }
+
+    // Dynamic chiptune soundtrack switching (Star > Boss > Normal)
+    const anyStar = (boris.active && boris.starTimer > 0) || (bundy.active && bundy.starTimer > 0);
+    window.RetroAudio.setTrack(anyStar ? "star" : stage === 5 ? "boss" : "normal");
 
     if (firePadBtn) {
       firePadBtn.classList.toggle("locked", !boris.fireForm);
@@ -879,6 +888,8 @@
     const uAlive = bundy.active && bundy.lives > 0;
     if (!bAlive && !uAlive) {
       mode = "gameover";
+      window.RetroAudio.setTrack("none");
+      window.RetroAudio.gameOver();
       return;
     }
 
@@ -1647,7 +1658,18 @@
     window.RetroAudio.setEnabled(on);
     btnSound.textContent = on ? "SFX ON" : "SFX OFF";
     btnSound.classList.toggle("active", on);
+    if (on) window.RetroAudio.click();
   });
+
+  if (btnMusic) {
+    btnMusic.addEventListener("click", () => {
+      const on = !window.RetroAudio.musicEnabled;
+      window.RetroAudio.setMusicEnabled(on);
+      btnMusic.textContent = on ? "MUSIC ON" : "MUSIC OFF";
+      btnMusic.classList.toggle("active", on);
+      window.RetroAudio.click();
+    });
+  }
 
   btnPause.addEventListener("click", () => togglePause());
 
