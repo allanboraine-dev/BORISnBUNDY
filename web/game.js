@@ -42,6 +42,9 @@
   }
 
   let paused = false;
+  let autoPausedByHelp = false;
+  let storyTimer = 0;
+  let overlayCooldown = 0;
   let highScore = 0;
   try {
     highScore = parseInt(localStorage.getItem("boris_bundy_highscore") || "0", 10) || 0;
@@ -387,6 +390,8 @@
       qBlocks.push({ x: 462, y: 178, w: 36, h: 36, used: false, bounce: 0, kind: "star" });
     }
     mode = "story";
+    storyTimer = 2.8;
+    overlayCooldown = 0.35;
     showMessage(meta.name, 3.0);
   }
 
@@ -901,6 +906,16 @@
     });
     bumpWaves = bumpWaves.filter((w) => w.life > 0);
 
+    if (overlayCooldown > 0) overlayCooldown = Math.max(0, overlayCooldown - dt);
+
+    // Smooth auto-start countdown on Stage Intro card (or tap/Enter to skip!)
+    if (mode === "story" && !paused && !helpModal.classList.contains("open")) {
+      storyTimer -= dt;
+      if (storyTimer <= 0) {
+        mode = "playing";
+      }
+    }
+
     if (mode !== "playing" || paused) {
       window.RetroAudio.setTrack("none");
       return;
@@ -966,6 +981,7 @@
     const uAlive = bundy.active && bundy.lives > 0;
     if (!bAlive && !uAlive) {
       mode = "gameover";
+      overlayCooldown = 0.45;
       window.RetroAudio.setTrack("none");
       window.RetroAudio.gameOver();
       return;
@@ -974,6 +990,7 @@
     // Check stage clear / victory
     const goal = STAGES[stage].clearGoal;
     if (enemiesCleared >= goal) {
+      overlayCooldown = 0.45;
       if (stage >= MAX_STAGES) {
         mode = "victory";
         window.RetroAudio.victory();
@@ -1474,6 +1491,23 @@
       ctx.fillStyle = "#ffd166";
       ctx.fillText(message, W / 2, 70);
     }
+
+    // Contextual first-time gameplay tip pill on Stage 1 until the player clears their first alien
+    if (mode === "playing" && !paused && stage === 1 && enemiesCleared === 0) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.font = "700 13px system-ui, sans-serif";
+      ctx.fillStyle = "rgba(9, 17, 34, 0.82)";
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 265, H - 38, 530, 26, 999);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillText("JUMP under a shelf or hit [UPS] to FLIP an alien  →  TOUCH it to clear!", W / 2, H - 25);
+      ctx.restore();
+    }
   }
 
   function drawOverlay(title, subtitle, buttonLabel, accent = "#ffd166", showWrench = false) {
@@ -1641,12 +1675,18 @@
         ? "FINAL BOSS: Overlord Krag-AI captured BUNDY! Stun him with [UPS] or bumps & hit him (5 HP) to save Bundy!"
         : STAGES[stage].story;
       drawOverlay(
-        STAGES[stage].name.toUpperCase(),
+        `STAGE ${stage} OF ${MAX_STAGES}: ${STAGES[stage].name.replace(/^Stage \d+:\s*/i, "").toUpperCase()}`,
         storyText,
-        stage === 5 ? (coop ? "FIGHT KRAG-AI" : "SAVE BUNDY!") : "START RACK",
+        stage === 5 ? (coop ? "FIGHT KRAG-AI" : "SAVE BUNDY!") : "TAP TO START NOW",
         stage === 5 ? "#ff595e" : "#38bdf8",
         stage === 5
       );
+      // Smooth auto-start progress bar under the Start button
+      const pct = Math.max(0, Math.min(1, 1 - storyTimer / 2.8));
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      ctx.fillRect(W / 2 - 120, 480, 240, 5);
+      ctx.fillStyle = stage === 5 ? "#ff595e" : "#38bdf8";
+      ctx.fillRect(W / 2 - 120, 480, 240 * pct, 5);
     } else if (mode === "clear") {
       const total = updateHighScore();
       drawOverlay(
@@ -1681,6 +1721,7 @@
 
   function advanceOverlay() {
     window.RetroAudio.unlock();
+    if (overlayCooldown > 0) return;
     if (mode === "title") {
       startNewGame();
     } else if (mode === "story") {
@@ -1845,15 +1886,24 @@
 
   btnHelp.addEventListener("click", () => {
     helpModal.classList.add("open");
-    if (mode === "playing" && !paused) togglePause();
+    if (mode === "playing" && !paused) {
+      autoPausedByHelp = true;
+      togglePause();
+    }
   });
 
-  btnHelpClose.addEventListener("click", () => {
+  const closeHelpModal = () => {
     helpModal.classList.remove("open");
-  });
+    if (autoPausedByHelp && paused && mode === "playing") {
+      autoPausedByHelp = false;
+      togglePause();
+    }
+  };
+
+  btnHelpClose.addEventListener("click", closeHelpModal);
 
   helpModal.addEventListener("click", (e) => {
-    if (e.target === helpModal) helpModal.classList.remove("open");
+    if (e.target === helpModal) closeHelpModal();
   });
 
   btnFs.addEventListener("click", () => {

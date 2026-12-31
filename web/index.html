@@ -222,6 +222,41 @@
       color: #7dd3fc;
     }
 
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 72px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
     .steps-box {
       background: rgba(56, 189, 248, 0.08);
       border: 1px solid rgba(56, 189, 248, 0.3);
@@ -854,44 +889,70 @@
   <div id="help-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="How to Play, Power-Ups and Controls">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>How to Play &amp; Controls</h2>
-        <button id="btn-help-close" class="chip-btn" type="button">CLOSE</button>
+        <h2>&#x1F3AE; How to Play</h2>
+        <button id="btn-help-close" class="chip-btn" type="button">DONE</button>
       </div>
 
-      <div class="steps-box">
-        <strong>1. FLIP:</strong> Jump <em>under</em> a rack shelf where a bug walks, hit the center <strong>UPS</strong> block, or shoot it with a <strong>Fire Shroom</strong> laser.<br/>
-        <strong>2. CLEAR:</strong> Jump onto its shelf and walk into the upside-down bug (or shoot it again) before it recovers and turns angry!<br/>
-        <strong>3. BOSS (Stage 5):</strong> Stun <strong>King Krag</strong> with UPS, platform bumps, or lasers — <strong>5 hits</strong> to recover the Golden USB Key!
+      <div class="modal-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="goal" type="button">Objective</button>
+        <button class="tab-btn" data-tab="pc" type="button">PC Keys</button>
+        <button class="tab-btn" data-tab="mobile" type="button">Mobile</button>
+        <button class="tab-btn" data-tab="mush" type="button">Mushrooms</button>
       </div>
 
-      <div class="ctrl-grid">
-        <div class="ctrl-box">
-          <h3>&#x1F4BB; PC Keyboard</h3>
-          <strong>Boris (P1):</strong><br/>
-          <kbd>A</kbd>/<kbd>D</kbd> or <kbd>&#8592;</kbd>/<kbd>&#8594;</kbd> Move<br/>
-          <kbd>W</kbd>/<kbd>&#8593;</kbd>/<kbd>Space</kbd> Jump (2x w/ Jet)<br/>
-          <kbd>F</kbd>/<kbd>Shift</kbd>/<kbd>Z</kbd> Shoot (Fire Shroom)<br/>
-          <kbd>E</kbd>/<kbd>C</kbd> Data-Dash<br/>
-          <strong>Bundy (P2):</strong> <kbd>J</kbd>/<kbd>L</kbd> · <kbd>I</kbd> · <kbd>O</kbd> · <kbd>K</kbd><br/>
-          <strong>Menu:</strong> <kbd>P</kbd> Pause · <kbd>R</kbd> Retry · <kbd>M</kbd> Mute
+      <div class="tab-panel active" data-panel="goal">
+        <div class="steps-box">
+          <strong>Step 1 — FLIP:</strong> Jump <em>under</em> a server shelf where an Evil AI Alien walks, hit the center <strong>UPS</strong> block, or shoot a <strong>Fire Shroom</strong> laser.<br/><br/>
+          <strong>Step 2 — CLEAR:</strong> Jump onto its shelf and walk into the upside-down alien (or shoot it again) before it recovers and turns angry!<br/><br/>
+          <strong>Step 3 — STAGE 5 BOSS:</strong> Stun <strong>Overlord Krag-AI</strong> (5 HP) with <strong>UPS</strong>, bumps, or lasers to rescue <strong>Bundy</strong> (1P) &amp; recover the Golden USB Key!
         </div>
         <div class="ctrl-box">
-          <h3>&#x1F4F1; Mobile / Touch</h3>
-          <strong>&#9664; / &#9654;:</strong> Move left &amp; right<br/>
-          <strong>JUMP:</strong> Jump (tap again in air w/ Jet)<br/>
-          <strong>DASH:</strong> Quick burst to dodge bugs<br/>
-          <strong>FIRE:</strong> Shoot laser <em>(lights up after Fire Shroom!)</em><br/>
-          <strong>UPS:</strong> Flip all grounded bugs (3 per stage)<br/>
-          Tap <strong>TOUCH</strong> in top bar to show/hide buttons anytime.
+          <strong>Tip:</strong> In Stage 2+, <strong>Claw-Bots</strong> take <strong>2 bumps</strong> to flip (1 bump makes them angry). Watch out for bouncing <strong>Voltage Surges</strong> in Stage 4!
         </div>
       </div>
 
-      <div class="mush-grid">
-        <div class="mush-item"><span class="mush-dot" style="background:#ff6b00"></span><strong>Fire Shroom</strong><br/>Shoot data-lasers (F / FIRE)</div>
-        <div class="mush-item"><span class="mush-dot" style="background:#06b6d4"></span><strong>Jet Shroom</strong><br/>Double-jump in mid-air</div>
-        <div class="mush-item"><span class="mush-dot" style="background:#ef233c"></span><strong>Super Shroom</strong><br/>Bigger size + 1 armor hit</div>
-        <div class="mush-item"><span class="mush-dot" style="background:#ffd166"></span><strong>Star Shroom</strong><br/>7s invincibility &amp; speed</div>
-        <div class="mush-item"><span class="mush-dot" style="background:#22c55e"></span><strong>1-Up Shroom</strong><br/>+1 extra life &amp; 1000 pts</div>
+      <div class="tab-panel" data-panel="pc">
+        <div class="ctrl-grid">
+          <div class="ctrl-box">
+            <h3>Boris (P1)</h3>
+            <kbd>A</kbd>/<kbd>D</kbd> or <kbd>&#8592;</kbd>/<kbd>&#8594;</kbd> Move<br/>
+            <kbd>W</kbd>/<kbd>&#8593;</kbd>/<kbd>Space</kbd> Jump (2x w/ Jet)<br/>
+            <kbd>F</kbd>/<kbd>Shift</kbd>/<kbd>Z</kbd> Shoot Laser<br/>
+            <kbd>E</kbd>/<kbd>C</kbd> Data-Dash
+          </div>
+          <div class="ctrl-box">
+            <h3>Bundy (P2) &amp; Menu</h3>
+            <kbd>J</kbd>/<kbd>L</kbd> Move &middot; <kbd>I</kbd> Jump<br/>
+            <kbd>O</kbd> Shoot Laser &middot; <kbd>K</kbd> Dash<br/>
+            <kbd>P</kbd>/<kbd>Esc</kbd> Pause &middot; <kbd>R</kbd> Retry<br/>
+            <kbd>M</kbd> Mute SFX
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="mobile">
+        <div class="ctrl-box">
+          <h3>&#x1F4F1; Touch Controls</h3>
+          <strong>&#9664; / &#9654; Slide D-Pad:</strong> Slide your left thumb between Left &amp; Right without lifting!<br/>
+          <strong>JUMP:</strong> Jump (tap again in mid-air with Jet Shroom)<br/>
+          <strong>DASH:</strong> Quick burst to dodge aliens<br/>
+          <strong>FIRE:</strong> Shoot laser <em>(lights up after grabbing Fire Shroom!)</em><br/>
+          <strong>UPS:</strong> Flip every grounded alien on screen (3 per stage)<br/><br/>
+          <strong>Best View:</strong> Play in <strong>landscape</strong> mode — tap <strong>Play</strong> on mobile to auto-rotate into fullscreen landscape.
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="mush">
+        <div class="mush-grid">
+          <div class="mush-item"><span class="mush-dot" style="background:#ff6b00"></span><strong>Fire Shroom</strong><br/>Shoot data-lasers (F / FIRE)</div>
+          <div class="mush-item"><span class="mush-dot" style="background:#06b6d4"></span><strong>Jet Shroom</strong><br/>Double-jump in mid-air</div>
+          <div class="mush-item"><span class="mush-dot" style="background:#ef233c"></span><strong>Super Shroom</strong><br/>Bigger size + 1 armor hit</div>
+          <div class="mush-item"><span class="mush-dot" style="background:#ffd166"></span><strong>Star Shroom</strong><br/>7s invincibility &amp; speed</div>
+          <div class="mush-item"><span class="mush-dot" style="background:#22c55e"></span><strong>1-Up Shroom</strong><br/>+1 extra life &amp; 1000 pts</div>
+        </div>
+        <div class="ctrl-box">
+          Jump under the glowing golden <strong>?</strong> blocks to pop out Magic Mushrooms! Bonus mushrooms also drop from the top center during each stage.
+        </div>
       </div>
     </div>
   </div>
@@ -961,6 +1022,15 @@
       deferredInstallPrompt = null;
       if (btnInstall) btnInstall.style.display = "none";
       if (landingInstall) landingInstall.textContent = "✓ INSTALLED";
+    });
+
+    // Interactive tabs inside the How to Play modal
+    document.querySelectorAll("#help-modal .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll("#help-modal .tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll("#help-modal .tab-panel").forEach((p) => p.classList.toggle("active", p.dataset.panel === target));
+      });
     });
 
     // Helper: automatically enter fullscreen + lock landscape on mobile devices
