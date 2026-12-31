@@ -64,6 +64,7 @@
   function closeLandingAndPlay(isCoop) {
     window.RetroAudio.unlock();
     window.RetroAudio.click();
+    if (window.tryAutoLandscape) window.tryAutoLandscape();
     coop = !!isCoop;
     btnCoop.textContent = coop ? "2P CO-OP" : "1P SOLO";
     btnCoop.classList.toggle("active", coop);
