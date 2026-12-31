@@ -16,11 +16,17 @@
   const btnSound = document.getElementById("btn-sound");
   const btnMusic = document.getElementById("btn-music");
   const btnPause = document.getElementById("btn-pause");
+  const btnHome = document.getElementById("btn-home");
   const btnHelp = document.getElementById("btn-help");
   const btnHelpClose = document.getElementById("btn-help-close");
   const btnFs = document.getElementById("btn-fs");
   const btnRestart = document.getElementById("btn-restart");
   const helpModal = document.getElementById("help-modal");
+  const landingEl = document.getElementById("landing");
+  const landingPlay1p = document.getElementById("landing-play-1p");
+  const landingPlay2p = document.getElementById("landing-play-2p");
+  const landingHowto = document.getElementById("landing-howto");
+  const landingBest = document.getElementById("landing-best");
   const touchControls = document.getElementById("touch-controls");
   const firePadBtn = document.querySelector('.pad-btn[data-key="fire"]');
   const dashPadBtn = document.querySelector('.pad-btn[data-key="dash"]');
@@ -41,15 +47,62 @@
     highScore = parseInt(localStorage.getItem("boris_bundy_highscore") || "0", 10) || 0;
   } catch (_) {}
 
+  if (landingBest) landingBest.textContent = String(highScore);
+
   function updateHighScore() {
     const total = (boris ? boris.score : 0) + (bundy && bundy.active ? bundy.score : 0);
     if (total > highScore) {
       highScore = total;
+      if (landingBest) landingBest.textContent = String(highScore);
       try {
         localStorage.setItem("boris_bundy_highscore", String(highScore));
       } catch (_) {}
     }
     return total;
+  }
+
+  function closeLandingAndPlay(isCoop) {
+    window.RetroAudio.unlock();
+    window.RetroAudio.click();
+    coop = !!isCoop;
+    btnCoop.textContent = coop ? "2P CO-OP" : "1P SOLO";
+    btnCoop.classList.toggle("active", coop);
+    if (landingEl) landingEl.classList.add("hidden");
+    document.body.classList.remove("landing-open");
+    paused = false;
+    btnPause.textContent = "PAUSE";
+    btnPause.classList.remove("active");
+    startNewGame();
+  }
+
+  function openLanding() {
+    paused = false;
+    btnPause.textContent = "PAUSE";
+    btnPause.classList.remove("active");
+    mode = "title";
+    window.RetroAudio.setTrack("none");
+    if (landingBest) landingBest.textContent = String(highScore);
+    if (landingEl) landingEl.classList.remove("hidden");
+    document.body.classList.add("landing-open");
+    document.body.classList.remove("in-game");
+  }
+
+  // Paint crisp preview sprites onto the landing page hero cards
+  function drawLandingPreviews() {
+    const pairs = [
+      ["preview-boris", window.SPRITES.boris.idle],
+      ["preview-bundy", window.SPRITES.bundy.jump],
+      ["preview-krag", window.SPRITES.krag.idle],
+    ];
+    for (const [id, img] of pairs) {
+      const cv = document.getElementById(id);
+      if (!cv || !img) continue;
+      const c = cv.getContext("2d");
+      c.clearRect(0, 0, cv.width, cv.height);
+      c.imageSmoothingEnabled = true;
+      c.imageSmoothingQuality = "high";
+      c.drawImage(img, 0, 0, cv.width, cv.height);
+    }
   }
 
   // Stage metadata & ICT data-center themes
@@ -1778,6 +1831,15 @@
     });
   }
 
+  if (btnHome) btnHome.addEventListener("click", openLanding);
+  if (landingPlay1p) landingPlay1p.addEventListener("click", () => closeLandingAndPlay(false));
+  if (landingPlay2p) landingPlay2p.addEventListener("click", () => closeLandingAndPlay(true));
+  if (landingHowto) {
+    landingHowto.addEventListener("click", () => {
+      helpModal.classList.add("open");
+    });
+  }
+
   btnPause.addEventListener("click", () => togglePause());
 
   btnHelp.addEventListener("click", () => {
@@ -1811,6 +1873,7 @@
   });
 
   // Initialize title screen & loop
+  drawLandingPreviews();
   boris = makePlayer(0, 260, true);
   bundy = makePlayer(1, 660, false);
   platforms = makePlatforms(1);
@@ -1825,6 +1888,7 @@
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    document.body.classList.toggle("in-game", mode === "playing" && !document.body.classList.contains("landing-open"));
     update(dt);
     render();
     requestAnimationFrame(loop);

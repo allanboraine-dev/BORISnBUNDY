@@ -406,8 +406,270 @@
       font-family: ui-monospace, Consolas, monospace;
     }
 
+    /* Hide gameplay controls until the game is actively playing! */
+    body:not(.in-game) .touch-controls,
+    body:not(.in-game) .hint-bar,
+    body:not(.in-game) .rotate-tip {
+      display: none !important;
+    }
+
+    body.landing-open .shell {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Full-screen BorisnBundy Landing Page */
+    .landing {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(244, 63, 94, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 82% 24%, rgba(16, 185, 129, 0.2) 0%, transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.18) 0%, transparent 50%),
+        linear-gradient(180deg, #071020 0%, #090d1a 55%, #050811 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+      touch-action: pan-y;
+    }
+
+    .landing::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .landing.hidden {
+      display: none;
+    }
+
+    .landing-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .landing-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .landing-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38e07b;
+      box-shadow: 0 0 10px #38e07b;
+    }
+
+    .landing-title {
+      margin: 0;
+      font-size: clamp(38px, 8vw, 72px);
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: -1.5px;
+      background: linear-gradient(90deg, #ff595e 0%, #ffd166 48%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(56, 189, 248, 0.25));
+    }
+
+    .landing-sub {
+      margin: 0;
+      max-width: 620px;
+      font-size: clamp(14px, 2.2vw, 17px);
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .hero-showcase {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 4vw, 34px);
+      padding: 12px 22px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hero-card canvas {
+      width: clamp(66px, 12vw, 96px);
+      height: clamp(74px, 13.5vw, 108px);
+      animation: heroFloat 2.6s ease-in-out infinite;
+    }
+
+    .hero-card:nth-child(2) canvas { animation-delay: 0.4s; }
+    .hero-card:nth-child(3) canvas { animation-delay: 0.8s; }
+
+    .hero-card span {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .vs-pill {
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffd166;
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .landing-cta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .cta-primary {
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+      color: #061322;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 26px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(14, 165, 233, 0.4);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .cta-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(14, 165, 233, 0.55); }
+    .cta-primary:active { transform: scale(0.96); }
+
+    .cta-coop {
+      background: linear-gradient(135deg, #38e07b 0%, #10b981 100%);
+      color: #052214;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 22px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.35);
+      transition: transform 0.12s ease;
+    }
+
+    .cta-coop:hover { transform: translateY(-2px); }
+    .cta-coop:active { transform: scale(0.96); }
+
+    .cta-ghost {
+      background: rgba(30, 41, 59, 0.8);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.12s ease;
+    }
+
+    .cta-ghost:hover { background: rgba(51, 65, 85, 0.9); transform: translateY(-1px); }
+
+    .landing-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .meta-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-weight: 700;
+    }
+
+    .meta-pill strong { color: #ffd166; }
+
+    .feature-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 640px) {
+      .feature-strip { grid-template-columns: 1fr; }
+      .landing { justify-content: flex-start; padding-top: 18px; }
+    }
+
+    .feat-card {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      font-size: 12px;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+
+    .feat-card h4 {
+      margin: 0 0 4px;
+      font-size: 12.5px;
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Hide gameplay controls until the game starts */
     @media (hover: none) and (pointer: coarse) {
-      .touch-controls { display: flex; }
+      body.in-game .touch-controls { display: flex; }
       .hint-bar { display: none; }
     }
 
@@ -466,7 +728,64 @@
     }
   </style>
 </head>
-<body>
+<body class="landing-open">
+  <!-- Dedicated BorisnBundy Landing Page -->
+  <section id="landing" class="landing" aria-label="Boris and Bundy Game Landing Page">
+    <div class="landing-inner">
+      <div class="landing-badge"><span class="dot"></span> ICT DATA CENTER ARCADE &middot; 5 STAGES</div>
+      <h1 class="landing-title">BORISnBUNDY</h1>
+      <p class="landing-sub">
+        Evil AI Aliens have hijacked the Core Data Center! Jump under server racks, smash the
+        <strong>UPS</strong> surge block, eat <strong>5 Magic Mushrooms</strong>, and rescue
+        <strong>Bundy</strong> from <strong>Overlord Krag-AI</strong> in Stage 5!
+      </p>
+
+      <div class="hero-showcase" aria-hidden="true">
+        <div class="hero-card">
+          <canvas id="preview-boris" width="128" height="144"></canvas>
+          <span style="color:#ff595e;">Boris (P1)</span>
+        </div>
+        <div class="hero-card">
+          <canvas id="preview-bundy" width="128" height="144"></canvas>
+          <span style="color:#38e07b;">Bundy (P2)</span>
+        </div>
+        <span class="vs-pill">VS</span>
+        <div class="hero-card">
+          <canvas id="preview-krag" width="160" height="140"></canvas>
+          <span style="color:#c084fc;">Krag-AI Boss</span>
+        </div>
+      </div>
+
+      <div class="landing-cta">
+        <button id="landing-play-1p" class="cta-primary" type="button">&#9654; PLAY 1P &middot; SAVE BUNDY</button>
+        <button id="landing-play-2p" class="cta-coop" type="button">&#9876; PLAY 2P CO-OP</button>
+        <button id="landing-howto" class="cta-ghost" type="button">HOW TO PLAY</button>
+        <button id="landing-install" class="cta-ghost" type="button" style="display:none;">&#x2B07; INSTALL APP</button>
+      </div>
+
+      <div class="landing-meta">
+        <span class="meta-pill">BEST SCORE: <strong id="landing-best">0</strong></span>
+        <span class="meta-pill">WORKS <strong>100% OFFLINE</strong></span>
+        <span class="meta-pill">PC &amp; MOBILE READY</span>
+      </div>
+
+      <div class="feature-strip">
+        <div class="feat-card">
+          <h4>5 Magic Mushrooms</h4>
+          Fire Laser, Jet Double-Jump, Super Armor, Star Invincibility &amp; 1-Up extra lives!
+        </div>
+        <div class="feat-card">
+          <h4>5 Data-Center Racks</h4>
+          Patch Panel Alley, Firewall Junction, Cryo Rack, Power Grid &amp; Core Mainframe Boss.
+        </div>
+        <div class="feat-card">
+          <h4>Chiptune Audio &amp; Controls</h4>
+          Dynamic synth soundtrack, slide D-pad &amp; haptics. Controls appear when play starts!
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div class="shell">
     <div class="topbar">
       <div class="brand">
@@ -474,6 +793,7 @@
         <span class="brand-sub">ICT DATA CENTER</span>
       </div>
       <div class="topbar-actions">
+        <button id="btn-home" class="chip-btn" type="button">HOME</button>
         <button id="btn-install" class="chip-btn active" type="button" style="display:none;">INSTALL</button>
         <button id="btn-coop" class="chip-btn" type="button">1P SOLO</button>
         <button id="btn-touch" class="chip-btn" type="button">TOUCH</button>
@@ -573,26 +893,33 @@
     // Native Install App button (Android / Chrome / Edge)
     let deferredInstallPrompt = null;
     const btnInstall = document.getElementById("btn-install");
+    const landingInstall = document.getElementById("landing-install");
+
+    const setInstallVisible = (show) => {
+      if (btnInstall) btnInstall.style.display = show ? "inline-block" : "none";
+      if (landingInstall) landingInstall.style.display = show ? "inline-block" : "none";
+    };
+
+    const triggerInstall = async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice.catch(() => {});
+      deferredInstallPrompt = null;
+      setInstallVisible(false);
+    };
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      if (btnInstall) btnInstall.style.display = "inline-block";
+      setInstallVisible(true);
     });
 
-    if (btnInstall) {
-      btnInstall.addEventListener("click", async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice.catch(() => {});
-        deferredInstallPrompt = null;
-        btnInstall.style.display = "none";
-      });
-    }
+    if (btnInstall) btnInstall.addEventListener("click", triggerInstall);
+    if (landingInstall) landingInstall.addEventListener("click", triggerInstall);
 
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
-      if (btnInstall) btnInstall.style.display = "none";
+      setInstallVisible(false);
     });
   </script>
 </body>

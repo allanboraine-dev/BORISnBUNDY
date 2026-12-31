@@ -1,4 +1,4 @@
-const CACHE_NAME = "boris-bundy-v4";
+const CACHE_NAME = "boris-bundy-v5";
 const ASSETS = [
   "./",
   "./index.html",
