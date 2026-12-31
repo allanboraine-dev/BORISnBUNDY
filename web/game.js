@@ -754,8 +754,13 @@
               e.state = "dead";
               enemiesCleared++;
               p.score += 2500;
-              addPopup(e.x + e.w / 2, e.y, "DEFEATED! +2500", "#ffd166");
-              showMessage("KING KRAG DEFEATED! You saved the Golden Wrench!", 4.0);
+              addPopup(e.x + e.w / 2, e.y, !coop ? "BUNDY SAVED! +2500" : "DEFEATED! +2500", "#ffd166");
+              if (!coop) {
+                spawnParticles(755, 112, "#38bdf8", 32, 260);
+                showMessage("OVERLORD KRAG-AI DEFEATED! BUNDY IS FREE!", 4.5);
+              } else {
+                showMessage("OVERLORD KRAG-AI DEFEATED! You saved the Golden USB Key!", 4.0);
+              }
             } else {
               e.state = "angry";
               e.flipTimer = 0;
@@ -1449,15 +1454,19 @@
     if (line.trim()) lines.push(line.trim());
     lines.forEach((ln, idx) => ctx.fillText(ln, W / 2, 245 + idx * 28));
 
-    // Heroes showcase on title
-    if (mode === "title") {
+    // Heroes showcase on title AND victory rescue celebration!
+    if (mode === "title" || mode === "victory") {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(window.SPRITES.boris.idle, W / 2 - 125, 315, 56, 62);
-      ctx.drawImage(window.SPRITES.bundy.idle, W / 2 + 69, 315, 56, 62);
+      ctx.drawImage(mode === "victory" ? window.SPRITES.bundy.jump : window.SPRITES.bundy.idle, W / 2 + 69, 315, 56, 62);
+      ctx.restore();
       ctx.font = "800 14px system-ui, sans-serif";
       ctx.fillStyle = "#ff595e";
       ctx.fillText("BORIS (P1)", W / 2 - 97, 392);
       ctx.fillStyle = "#38e07b";
-      ctx.fillText("BUNDY (P2)", W / 2 + 97, 392);
+      ctx.fillText(mode === "victory" && !coop ? "BUNDY (SAVED!)" : "BUNDY (P2)", W / 2 + 97, 392);
     }
 
     // Big clickable pill button
@@ -1494,6 +1503,37 @@
       ctx.beginPath();
       ctx.arc(w.x, w.y, w.r, Math.PI, 0);
       ctx.stroke();
+    }
+
+    // Captured Bundy cyber-cage in Stage 5 when playing 1P SOLO!
+    if (stage === 5 && !coop && mode === "playing") {
+      const cx = 735;
+      const cy = 96;
+      const bob = Math.sin(time * 3.5) * 3;
+      // Draw Bundy inside cage
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(window.SPRITES.bundy.idle, cx + 6, cy + 4, 44, 48);
+      ctx.restore();
+      // Holographic laser cage bars
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 46, 99, 0.14)";
+      ctx.fillRect(cx, cy, 56, 52);
+      ctx.strokeStyle = "#ff2e63";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(cx, cy, 56, 52);
+      for (let bx = cx + 14; bx < cx + 56; bx += 14) {
+        ctx.beginPath();
+        ctx.moveTo(bx, cy);
+        ctx.lineTo(bx, cy + 52);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#ffd166";
+      ctx.font = "900 12px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("HELP!", cx + 28, cy - 8 + bob);
+      ctx.restore();
     }
 
     drawEnemies();
@@ -1543,10 +1583,13 @@
         false
       );
     } else if (mode === "story") {
+      const storyText = stage === 5 && !coop
+        ? "FINAL BOSS: Overlord Krag-AI captured BUNDY! Stun him with [UPS] or bumps & hit him (5 HP) to save Bundy!"
+        : STAGES[stage].story;
       drawOverlay(
         STAGES[stage].name.toUpperCase(),
-        STAGES[stage].story,
-        stage === 5 ? "FIGHT KING KRAG" : "START RACK",
+        storyText,
+        stage === 5 ? (coop ? "FIGHT KRAG-AI" : "SAVE BUNDY!") : "START RACK",
         stage === 5 ? "#ff595e" : "#38bdf8",
         stage === 5
       );
@@ -1562,8 +1605,10 @@
     } else if (mode === "victory") {
       const total = updateHighScore();
       drawOverlay(
-        "SYSTEMS ONLINE!",
-        `King Krag defeated! Score: ${total}  ·  Best: ${highScore} — Golden USB Key recovered!`,
+        !coop ? "BUNDY SAVED!" : "SYSTEMS ONLINE!",
+        !coop
+          ? `Boris defeated Overlord Krag-AI & rescued Bundy! Score: ${total} · Best: ${highScore}`
+          : `Overlord Krag-AI defeated! Score: ${total} · Best: ${highScore} — Golden USB Key recovered!`,
         "PLAY AGAIN",
         "#ffd166",
         true
